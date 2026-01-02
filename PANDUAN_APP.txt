@@ -1,0 +1,106 @@
+# 📊 Mood Pain Tracker
+# Panduan Instalasi dan Penggunaan Lengkap
+
+Aplikasi ini adalah sistem monitoring pasien real-time berbasis IoT dengan fitur komunikasi dua arah antara pasien dan perawat.
+
+---
+
+## A. PERSYARATAN SISTEM (PREREQUISITES)
+Sebelum memulai, pastikan laptop target sudah terinstall:
+1.  Python (Versi 3.9 ke atas).
+2.  Node.js (Versi LTS terbaru) - untuk Frontend Vue.
+3.  XAMPP - untuk database MySQL.
+4.  Git (Opsional).
+
+---
+
+## B. INSTALASI DATABASE
+1.  Buka XAMPP Control Panel, nyalakan Apache dan MySQL.
+2.  Buka Browser, masuk ke http://localhost/phpmyadmin.
+3.  Buat database baru dengan nama persis: db_mood_pain_tracker.
+4.  Tidak perlu buat tabel manual, Python akan membuatnya otomatis nanti.
+
+---
+
+## C. INSTALASI BACKEND (SERVER PYTHON)
+1.  Buka Terminal (CMD/PowerShell).
+2.  Masuk ke folder backend:
+    cd backend
+3.  (Opsional) Buat virtual environment:
+    python -m venv venv
+    venv\Scripts\activate
+4.  Install library yang dibutuhkan:
+    pip install -r requirements.txt
+5.  Buat Akun Admin Pertama Kali:
+    Jalankan script khusus ini untuk membuat user admin dan tabel database:
+    python -m app.create_admin
+    (Output sukses: "✅ Berhasil! User: 'admin', Password: 'password123'")
+
+6.  Jalankan Server:
+    uvicorn app.main:app --reload --host 0.0.0.0
+    (Server akan berjalan di port 8000).
+
+---
+
+## D. INSTALASI FRONTEND (TAMPILAN VUE)
+1.  Buka Terminal BARU (jangan matikan terminal backend).
+2.  Masuk ke folder frontend:
+    cd frontend
+3.  Install library Javascript:
+    npm install
+4.  Konfigurasi IP (PENTING UNTUK IOT/HP):
+    * Buka CMD ketik ipconfig -> Cari IPv4 Address (misal: 192.168.1.15).
+    * Buka file src/views/Dashboard.vue, Login.vue, dan file Pasien.
+    * Ganti http://127.0.0.1:8000/api menjadi http://192.168.1.15:8000/api.
+    * (Jika hanya dipakai di laptop sendiri, biarkan 127.0.0.1 tidak apa-apa).
+5.  Jalankan Frontend:
+    npm run dev -- --host
+    (Aplikasi akan berjalan biasanya di port 5173).
+
+---
+
+## E. PANDUAN PENGGUNAAN (USER GUIDE)
+
+### 1. Login Perawat
+* Buka browser di laptop: http://localhost:5173
+* Login dengan akun:
+    * Username: admin
+    * Password: password123
+* Atau klik "Daftar di sini" untuk membuat akun perawat baru.
+
+### 2. Mendaftarkan Pasien (Generate QR)
+* Di Dashboard, klik tombol "➕ Pasien Baru".
+* Isi Nama dan Nomor Kamar.
+* Klik Generate QR.
+* Akan muncul QR Code.
+
+### 3. Sisi Pasien (Simulasi HP)
+* Gunakan HP Anda (pastikan satu WiFi dengan laptop).
+* Scan QR Code tersebut.
+* Halaman Pasien akan terbuka di HP.
+* Coba kirim laporan kondisi (Pilih Mood, Slider Nyeri).
+* Jika Nyeri > 7 atau tombol DARURAT ditekan, Dashboard perawat akan berbunyi alarm.
+
+### 4. Menangani Pasien (Dua Arah)
+* Di HP Pasien: Muncul tampilan "Menunggu Respon...".
+* Di Laptop Perawat: Muncul baris merah & alarm bunyi di Dashboard.
+* Perawat klik tombol "✅ Tangani".
+* Di HP Pasien: Otomatis berubah jadi hijau "Perawat Menuju Kesini!".
+
+### 5. Memulangkan Pasien
+* Masuk ke menu "Data Pasien".
+* Klik tombol "🗑️ Pulangkan" untuk menghapus data pasien yang sudah sembuh agar database bersih kembali.
+
+---
+
+## F. TROUBLESHOOTING
+
+* Error: "Network Error" saat scan QR di HP
+    * Penyebab: Firewall laptop memblokir atau beda jaringan WiFi.
+    * Solusi: Matikan Firewall sementara, dan pastikan ganti 127.0.0.1 di kodingan Vue dengan IP Laptop.
+
+* Error: "Module not found"
+    * Solusi: Pastikan sudah menjalankan pip install -r requirements.txt (di backend) dan npm install (di frontend).
+
+* Login Gagal terus padahal password benar
+    * Solusi: Jalankan ulang 'python -m app.create_admin' untuk mereset user admin.
